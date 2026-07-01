@@ -1,0 +1,42 @@
+# .gitignore for RF433 ESPHome sniffer and dimmer control
+
+# ESPHome build artifacts
+esphome/.esphome/
+esphome/.build/
+esphome/platformio.ini
+
+# Secrets - DO NOT COMMIT!
+esphome/secrets.yaml
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# OS specific
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor specific
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Node modules (if using any build tools)
+node_modules/
+package-lock.json
+
+# Temporary files
+*.tmp
+.temp/
+temp/
