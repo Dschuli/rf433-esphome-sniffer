@@ -1,11 +1,9 @@
-# RF433 ESPHome Sniffer and Dimmer Control
+# RF433 ESPHome Sniffer
 
-This repository now contains only the reusable pieces that stayed with the hardware/control side of the setup:
+- ESPHome firmware for an ESP32 + CC1101 433 MHz RF sniffer that captures RF remote button presses and forwards them to Home Assistant as events
+- Optional Home Assistant dimmer-control script for turning repeated RF button presses into useful brightness changes
 
-- ESPHome firmware for an ESP32 + CC1101 433 MHz RF sniffer
-- A Home Assistant dimmer-control script for turning repeated RF button presses into useful brightness changes
-
-The mapper, learning card, and Home Assistant integration files have moved to a separate project.
+This repository contains only the hardware/control pieces from its predecessor project, [rf433-remote-ha-mapper](https://github.com/Dschuli/rf433-remote-ha-mapper). The mapper, learning card, and Home Assistant integration files have moved to the separate [ha-event2action](https://github.com/Dschuli/ha-event2action) project.
 
 ## Contents
 
@@ -15,12 +13,19 @@ The mapper, learning card, and Home Assistant integration files have moved to a 
 - [esphome/433mhz-sniffer.yaml](esphome/433mhz-sniffer.yaml) - main ESPHome configuration
 - [esphome/hardware-config.yaml](esphome/hardware-config.yaml) - pins and RF settings
 - [esphome/rf_handlers.h](esphome/rf_handlers.h) - RF debounce and logging handler
-- [dimmer_control/README_dimmer_control.md](dimmer_control/README_dimmer_control.md) - dimmer script behavior and examples
+- [dimmer_control/README_dimmer_control.md](dimmer_control/README_dimmer_control.md) - optional dimmer script behavior and examples
+- [Sniffer Output](#sniffer-output) - using the `esphome.rf433` event in Home Assistant
 - [3D printable enclosure](https://www.printables.com/model/1559971-parametric-esp32-esp8266-enclosure-fusion-360) - optional ESP32/CC1101 case
 
 ## What This Provides
 
 The ESPHome node listens for 433 MHz RF remote codes and forwards debounced RC Switch events into Home Assistant as `esphome.rf433` events. The dimmer script can then be called by your own automations or by the separate mapper project to step a light through brightness values.
+
+## Sniffer Output
+
+The final output of the sniffer is a Home Assistant event named `esphome.rf433`. Each debounced RF button press is forwarded as an event with the decoded `protocol` and `code` values, so Home Assistant can use ordinary event-based automations to react to RF remotes.
+
+The recommended next step is to feed this event into [ha-event2action](https://github.com/Dschuli/ha-event2action). That project provides the mapping and learning-card workflow for turning incoming `esphome.rf433` events into Home Assistant actions, including calls to the optional dimmer-control script in this repository.
 
 ## Requirements
 

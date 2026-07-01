@@ -67,7 +67,7 @@ In Home Assistant, listen for the event:
 
 The event data should include `protocol` and `code`.
 
-## 4. Add the Dimmer Script
+## 4. Optional: Add the Dimmer Script
 
 Copy [dimmer_control/dimmer_control.yaml](dimmer_control/dimmer_control.yaml) into your Home Assistant scripts configuration.
 
