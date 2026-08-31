@@ -70,6 +70,12 @@ wifi:
 
 captive_portal:
 
+# Device uptime
+sensor:
+  - platform: uptime
+    name: "${friendly_name} Uptime"
+    update_interval: 60s
+
 # ===============================================================
 # SPI Bus for CC1101
 # ===============================================================
@@ -117,7 +123,7 @@ light:
     pin: ${status_led_pin}
     num_leds: ${led_num_leds}
     chipset: ${led_chipset}
-    rgb_order: ${led_rgb_order}
+    channel_colors: ${led_rgb_order}
     internal: true
     default_transition_length: 5ms
 
@@ -218,5 +224,7 @@ remote_receiver:
                 data:
                   protocol: !lambda "return id(last_proto);"
                   code: !lambda "return to_string(id(last_code));"
+                  command: ""
+                  device_ieee: !lambda 'return get_mac_address();'
             
             - script.execute: status_flash
