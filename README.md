@@ -19,11 +19,11 @@ This repository contains only the hardware/control pieces from its predecessor p
 
 ## What This Provides
 
-The ESPHome node listens for 433 MHz RF remote codes and forwards debounced RC Switch events into Home Assistant as `esphome.rf433` events. The dimmer script can then be called by your own automations or by the separate mapper project to step a light through brightness values.
+The ESPHome node listens for 433 MHz RF remote codes and forwards debounced RC Switch events into Home Assistant as `esphome.rf433` events. It also exposes a diagnostic uptime sensor that reports the device uptime in seconds every 60 seconds. The dimmer script can then be called by your own automations or by the separate mapper project to step a light through brightness values.
 
 ## Sniffer Output
 
-The final output of the sniffer is a Home Assistant event named `esphome.rf433`. Each debounced RF button press is forwarded as an event with the decoded `protocol` and `code` values, so Home Assistant can use ordinary event-based automations to react to RF remotes.
+The final output of the sniffer is a Home Assistant event named `esphome.rf433`. Each debounced RF button press is forwarded with `protocol`, `code`, `command`, and `device_ieee` fields, so Home Assistant can use ordinary event-based automations to react to RF remotes. `command` is currently emitted as an empty string, while `device_ieee` contains the sniffer's MAC address.
 
 The recommended next step is to feed this event into [ha-event2action](https://github.com/Dschuli/ha-event2action). That project provides the mapping and learning-card workflow for turning incoming `esphome.rf433` events into Home Assistant actions, including calls to the optional dimmer-control script in this repository.
 
@@ -66,7 +66,7 @@ The recommended next step is to feed this event into [ha-event2action](https://g
 
 ## Home Assistant Usage
 
-After the ESPHome device is adopted by Home Assistant, pressing an RF remote button should fire an event named `esphome.rf433` with `protocol` and `code` fields.
+After the ESPHome device is adopted by Home Assistant, pressing an RF remote button should fire an event named `esphome.rf433` with `protocol`, `code`, `command`, and `device_ieee` fields. Home Assistant should also expose a diagnostic entity named `<friendly name> Uptime`, measured in seconds and updated every 60 seconds.
 
 To verify reception:
 
@@ -95,7 +95,7 @@ The default debounce is `350ms`, which is usually a good starting point for RF r
 ## Project Structure
 
 ```text
-rf433-remote-ha-mapper/
+rf433-esphome-sniffer/
 ├── dimmer_control/
 │   ├── README_dimmer_control.md
 │   ├── dimmer_control.yaml
@@ -131,6 +131,13 @@ rf433-remote-ha-mapper/
 
 - Confirm `status_led_pin`, `led_chipset`, and `led_rgb_order` in `hardware-config.yaml`.
 - Check whether your LED expects 5 V power and a shared ground with the ESP32.
+
+## Acknowledgments
+
+- ESPHome community for the excellent ESP32 platform
+- Home Assistant community for inspiration and support
+- All contributors and users of this project
+- AI-assisted tools were used to support the coding, documentation, and review process. All resulting changes were reviewed and tested by the project maintainer.
 
 ## License
 
