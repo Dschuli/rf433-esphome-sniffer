@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Reduce the RF receive backlog from 20 KB to 4 KB, discard short RMT noise frames before decoding, and default to INFO logging to reduce main-loop and logging load during noisy reception.
+- Accept all explicitly listed protocol/bit-length combinations from the rc-switch known-device wiki, retaining protocol 8 support and raw framing allowances.
+- Disable the protocol 1 cutoff below 1024, retaining it as commented code: the suspected group-code interpretation is unverified, and valid commands can have low values.
+
 
 ## [1.0.0] - 2026-08-31
 

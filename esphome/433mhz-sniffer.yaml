@@ -43,6 +43,7 @@ esp32:
 
 # Enable logging
 logger:
+  level: INFO
   logs:
     light: WARN
     script: WARN
@@ -204,6 +205,8 @@ remote_receiver:
   filter: ${rf_filter}
   tolerance: ${rf_tolerance}
   buffer_size: ${rf_buffer_size}
+  # Discard short noise frames in the RMT callback before main-loop decoding.
+  filter_symbols: ${rf_filter_symbols}
 
   # Handle received RF signals
   on_raw:
