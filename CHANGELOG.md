@@ -6,9 +6,12 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Reduce the RF receive backlog from 20 KB to 4 KB, discard short RMT noise frames before decoding, and default to INFO logging to reduce main-loop and logging load during noisy reception.
-- Accept all explicitly listed protocol/bit-length combinations from the rc-switch known-device wiki, retaining protocol 8 support and raw framing allowances.
-- Disable the protocol 1 cutoff below 1024, retaining it as commented code: the suspected group-code interpretation is unverified, and valid commands can have low values.
+- Reintroduce protocols 2 (28/32 bits), 4 and 5 (24 bits), allowing up to two raw framing pairs. Keep the confirmed working SPI/radio settings, protocol 1 short-code cutoff and protocol-only debounce.
+
+- Restore the sniffer configuration from `4404cb7`, before the recent protocol/filter changes and HA RF controls: protocol 1 codes below 1024 rejected, 20 KB receive buffer, and no short-symbol filter.
+- RF settings are read directly from `hardware-config.yaml`; saved experimental HA RF settings are ignored. Retain the existing uptime sensor and event fields.
+- Restore the original CC1101 `data_rate` SPI clock setting (1000 Hz) and leave RF `symbol_rate` unspecified (ESPHome default 5000 baud). Correct the experimental rename: these fields configure different hardware settings.
+
 
 
 ## [1.0.0] - 2026-08-31

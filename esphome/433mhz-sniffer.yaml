@@ -43,7 +43,6 @@ esp32:
 
 # Enable logging
 logger:
-  level: INFO
   logs:
     light: WARN
     script: WARN
@@ -93,6 +92,7 @@ cc1101:
   frequency: ${cc1101_frequency}
   modulation_type: ASK/OOK
   filter_bandwidth: ${cc1101_filter_bandwidth}
+  # SPI clock rate, not the RF symbol rate. Preserve the original setting.
   data_rate: ${cc1101_data_rate}
 
 # ===============================================================
@@ -205,8 +205,6 @@ remote_receiver:
   filter: ${rf_filter}
   tolerance: ${rf_tolerance}
   buffer_size: ${rf_buffer_size}
-  # Discard short noise frames in the RMT callback before main-loop decoding.
-  filter_symbols: ${rf_filter_symbols}
 
   # Handle received RF signals
   on_raw:

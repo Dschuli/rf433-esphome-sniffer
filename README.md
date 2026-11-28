@@ -23,8 +23,6 @@ The ESPHome node listens for 433 MHz RF remote codes and forwards debounced RC S
 
 ## Sniffer Output
 
-The protocol/length filter accepts every combination explicitly documented in the [rc-switch known-device list](https://github.com/sui77/rc-switch/wiki/List_KnownDevices): protocol 1 with 24 bits, protocol 2 with 28 or 32 bits, and protocols 4 and 5 with 24 bits. It retains protocol 8 support (64–70 raw pulse pairs). Length checks use raw pulse-pair estimates, allowing 0–2 extra framing pairs for the listed devices. Protocol 1 codes below 1024 are accepted; the former cutoff remains commented out because the suspected group-code interpretation is unverified. Acceptance by this filter still requires successful RF reception and ESPHome decoding.
-
 The final output of the sniffer is a Home Assistant event named `esphome.rf433`. Each debounced RF button press is forwarded with `protocol`, `code`, `command`, and `device_ieee` fields, so Home Assistant can use ordinary event-based automations to react to RF remotes. `command` is currently emitted as an empty string, while `device_ieee` contains the sniffer's MAC address.
 
 The recommended next step is to feed this event into [ha-event2action](https://github.com/Dschuli/ha-event2action). That project provides the mapping and learning-card workflow for turning incoming `esphome.rf433` events into Home Assistant actions, including calls to the optional dimmer-control script in this repository.
@@ -79,6 +77,12 @@ To verify reception:
 
 For dimming behavior, add [dimmer_control/dimmer_control.yaml](dimmer_control/dimmer_control.yaml) to your Home Assistant scripts and call it from an automation or mapper action. See [dimmer_control/README_dimmer_control.md](dimmer_control/README_dimmer_control.md) for examples.
 
+## Restored Original Receiver
+
+The main sniffer configuration has been restored to the version before the recent protocol and HA-control changes (`4404cb7`). Protocols 2, 4 and 5 have now been reintroduced to that working baseline: protocol 2 accepts raw pulse-pair counts 28-30 or 32-34; protocols 4 and 5 accept 24-26, as protocol 1 does. Protocol 8 retains 64-70. The protocol 1 cutoff below 1024, protocol-only debounce, original 20 KB buffer, and absence of `filter_symbols` are unchanged. RF settings come directly from `hardware-config.yaml`; the experimental HA RF controls are no longer exposed and their saved values are ignored. The existing uptime sensor and event fields remain.
+
+The original CC1101 `data_rate: ${cc1101_data_rate}` field is retained. It configures the SPI clock (1000 Hz), not the radio symbol rate. No `symbol_rate` is specified; ESPHome 2026.8.0 and 2026.11.1 default that radio setting to 5000 baud. The earlier experimental rename to `symbol_rate` changed two independent settings and has been corrected. This restores the project configuration, not the ESPHome/framework version of an older firmware image. Compile and flash the normal `433mhz-sniffer.yaml` configuration to apply the rollback.
+
 ## Configuration Notes
 
 Edit [esphome/hardware-config.yaml](esphome/hardware-config.yaml) to change:
@@ -128,14 +132,6 @@ rf433-esphome-sniffer/
 - Tune `rf_debounce_ms` in `hardware-config.yaml`.
 - Use lower values for quicker repeated presses.
 - Use higher values if a single press creates duplicates.
-
-**API connects, then becomes unresponsive or times out disconnecting**
-
-- The disconnect timeout means the device did not answer the API request; it does not identify the underlying cause.
-- The receiver defaults to a 4 KB pending buffer and rejects frames with 20 or fewer RMT symbols before decoding. This limits noise processing and the backlog processed in one main-loop pass. Keep these settings when updating an older hardware configuration; a large buffer can worsen latency under continuous RF traffic.
-- Logging defaults to `INFO`; keep raw logging and receiver dumping disabled during normal operation. For debugging shorter protocols outside the supported filter, lower `rf_filter_symbols` (use `0` to disable this noise filter).
-- If it still stalls, capture USB serial logs through the failure and compare with the CC1101 GDO0 signal disconnected from the ESP32 receive pin to help isolate RF load. Include any buffer-overflow, long-component-operation, or reset messages.
-- The startup suggestions for `flash_chip`, `minimum_chip_revision`, and `sram1_as_iram` describe firmware memory optimizations. They do not by themselves indicate a runtime failure. For the reported ESP32 rev3.1, `minimum_chip_revision: "3.1"` can be set under `esp32.framework.advanced`, but only if every board using that configuration is rev3.1 or newer.
 
 **Status LED does not behave as expected**
 

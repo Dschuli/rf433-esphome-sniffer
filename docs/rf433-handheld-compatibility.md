@@ -36,18 +36,18 @@ The assessment column is provisional; the tested column is reserved for the main
 
 ## Current sniffer acceptance rules
 
-Baseline reviewed on 2026-11-27. These noise filters include all explicit protocol/bit-length combinations in the [rc-switch known-device list](https://github.com/sui77/rc-switch/wiki/List_KnownDevices), plus the maintainer's existing protocol 8 support:
+The active configuration uses the restored working baseline from `4404cb7`, with protocols 2, 4 and 5 reintroduced:
 
 - Radio: 433.92 MHz, ASK/OOK.
-- RC Switch protocols 1, 4 and 5: 24-bit devices, estimated raw count 24–26.
-- RC Switch protocol 2: 28- or 32-bit devices, estimated raw count 28–30 or 32–34.
-- Protocol 1 codes below 1024 are accepted. The former cutoff remains commented out; it is unverified that the observed low values represent group codes.
-- RC Switch protocol 8: estimated raw count 64–70.
-- Other RC Switch protocols are discarded by the handler.
-- Estimated raw count is `pulses.size() / 2`; it is not necessarily the decoded payload length.
-- Same-protocol events within 350 ms are suppressed, including different button codes.
+- RC Switch protocol 1: estimated raw pulse-pair count 24–26; codes below 1024 are rejected.
+- RC Switch protocol 8: estimated raw pulse-pair count 64–70.
+- RC Switch protocol 2: estimated raw pulse-pair count 28-30 or 32-34.
+- RC Switch protocols 4 and 5: estimated raw pulse-pair count 24-26.
+- All other protocols are rejected.
+- Same-protocol events within 350 ms are suppressed regardless of code equality.
+- Receiver defaults: 8 ms idle, 120 us filter, 55% tolerance, 20 KB buffer, no `filter_symbols`.
 
-RC Switch protocol numbers identify timing profiles, not brands. Reception, successful decoding and forwarding a Home Assistant event are separate steps; a remote is tested compatible only when the expected event reaches Home Assistant reliably.
+The compatibility research above does not imply acceptance by this firmware. Raw pulse-pair count is `pulses.size() / 2`, not necessarily the decoded payload length.
 
 ## Test record
 

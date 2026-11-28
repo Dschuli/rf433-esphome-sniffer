@@ -19,9 +19,7 @@ inline void rf_handle_rcswitch(esphome::remote_base::RCSwitchData &x, int deboun
     id(debounced) = false;
     switch (x.protocol) {
 
-      // Known device combinations:
-      // https://github.com/sui77/rc-switch/wiki/List_KnownDevices
-      // bits is a raw pulse-pair estimate, including up to two framing pairs.
+      // Lengths are raw pulse-pair estimates, allowing up to two framing pairs.
       case 1:  // Intertechno et al: 24 bits
       case 4:  // Globaltronics, Kjell & Company, SilverCrest: 24 bits
       case 5:  // Globaltronics, SilverCrest: 24 bits
@@ -43,7 +41,7 @@ inline void rf_handle_rcswitch(esphome::remote_base::RCSwitchData &x, int deboun
         }
         break;
 
-      default:  // No documented protocol/length combination
+      default:  //other protocols - no length check
         return;
     }
 
@@ -59,11 +57,13 @@ inline void rf_handle_rcswitch(esphome::remote_base::RCSwitchData &x, int deboun
       return;
     }
 
-    // Disabled: low-valued protocol 1 codes were suspected to be group codes,
-    // but this has not been verified; valid device commands can also be below 1024.
-    // if (x.protocol == 1 && x.code < 1024) {
-    //   return;
-    // }
+    // Ignore very low code values - probably truncated group codes
+    if ( x.protocol == 1 &&
+         x.code     <  1024 ) {
+      return;
+    }
+
+
 
     last_time = now;
     last_code_local = x.code;
