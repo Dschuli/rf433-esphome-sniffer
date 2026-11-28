@@ -74,8 +74,8 @@ GND                →  GND                Black
 If GPIO4 or GPIO13 are unavailable, you can use other pins. Update `esphome/hardware-config.yaml`:
 
 ```yaml
-status_led_pin: GPIO4       # Change to your LED pin
-rf_receiver_pin: GPIO13     # Change to your receiver pin
+status_led_pin: "4"       # Change to your LED pin
+rf_receiver_pin: "13"     # Change to your receiver pin
 ```
 
 ### Recommended GPIO Pins for ESP32

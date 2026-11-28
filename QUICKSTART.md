@@ -94,3 +94,5 @@ More examples are in [dimmer_control/README_dimmer_control.md](dimmer_control/RE
 - If repeated events are not needed, increase debounce to reduce duplicates. Longer intervals also suppress rapid separate presses using the same protocol.
 - Change receiver and radio settings with care and only when necessary. Keep working defaults, change one value at a time, and test reception with your remotes.
 - Leave diagnostic dump mode and raw summary logging off for everyday use.
+
+See [CONFIGURATION.md](CONFIGURATION.md) for the purpose, defaults and restart requirements of every setting.

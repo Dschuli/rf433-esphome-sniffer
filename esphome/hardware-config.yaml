@@ -1,5 +1,6 @@
 # ===============================================================
 # Hardware Configuration for 433MHz RF Sniffer
+# Plain-language reference: ../CONFIGURATION.md
 # ===============================================================
 # Customize these settings for your specific hardware setup
 # Pins require recompilation. Values below supply the saved HA controls' defaults.
@@ -9,18 +10,17 @@
 # ESP32 Board Configuration
 esp32_board: esp32dev
 
-# SPI Pins for CC1101
+# SPI bus pins (SCK, MISO, MOSI; shared by devices on this bus)
 spi_clk_pin: "18"
 spi_miso_pin: "19"
 spi_mosi_pin: "23"
 
-# CC1101 Pins
+# CC1101 SPI chip-select pin (CS; dedicated to this device)
 cc1101_cs_pin: "5"
-cc1101_gdo0_pin: "13"  # Main data output pin
 
 # GPIO Pin Assignments
-status_led_pin: GPIO4 # WS2812/WS2811 LED for status indication
-rf_receiver_pin: GPIO13 # CC1101 GDO0 pin - primary data pin for receiving RF signals
+status_led_pin: "4" # WS2812/WS2811 LED for status indication
+rf_receiver_pin: "13" # ESP32 input wired to the CC1101 GDO0 output
 
 # CC1101 radio and SPI defaults (separate hardware settings)
 cc1101_frequency: 433.92MHz
@@ -47,11 +47,15 @@ rf_dump_mode: "off" # HA diagnostic selector: off, rc_switch, raw
 # Increase if repeats are not needed; rapid separate same-protocol presses are also suppressed.
 rf_debounce_ms: 350
 
+# Minimum numeric code for all supported protocols. Only code > this value is forwarded.
+# 0 rejects only code 0. HA supports exact integer thresholds from 0 to 16777215.
+rf_minimum_code: "1024"
+
 # Raw summary logging default: 1=on, 0=off (diagnostic output sampled once/second)
 enable_raw_logging: 0   
 
-# Status LED Brightness (initial value, can be changed in HA UI)
-led_brightness: "20" # LED brightness level (0-100)
+# Status LED Brightness (1-100%; initial/reset default, adjustable in HA)
+led_brightness: "20" # LED brightness level (1-100)
 led_brightness_name: "RF433 Status LED brightness"
 
 # Fallback Access Point

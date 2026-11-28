@@ -220,6 +220,19 @@ number:
     optimistic: true
 
   - platform: template
+    id: rf_minimum_code_control
+    name: "RF Minimum code"
+    entity_category: config
+    mode: box
+    min_value: 0
+    # Template numbers use float32; keep every integer threshold exact.
+    max_value: 16777215
+    step: 1
+    initial_value: ${rf_minimum_code}
+    restore_value: true
+    optimistic: true
+
+  - platform: template
     id: rf_idle_control
     name: "RF Idle (restart required)"
     entity_category: config
@@ -322,6 +335,7 @@ button:
           id(spi_clock_control).make_call().set_value(${cc1101_data_rate}).perform();
           id(rf_tolerance_control).make_call().set_value(${ rf_tolerance | replace('%', '') | float }).perform();
           id(rf_debounce_control).make_call().set_value(${rf_debounce_ms}).perform();
+          id(rf_minimum_code_control).make_call().set_value(${rf_minimum_code}).perform();
           id(rf_idle_control).make_call().set_value(${ rf_idle | replace('ms', '') | float }).perform();
           id(rf_filter_control).make_call().set_value(${ rf_filter | replace('us', '') | float }).perform();
           id(rf_buffer_control).make_call().set_value(${ rf_buffer_size | replace('kb', '') | float }).perform();
@@ -455,7 +469,7 @@ remote_receiver:
   on_rc_switch:
     then:
       - lambda: |-
-           rf_handle_rcswitch(x, int(id(rf_debounce_control).state));
+           rf_handle_rcswitch(x, int(id(rf_debounce_control).state), uint64_t(id(rf_minimum_code_control).state));
       - if:
           condition:
             lambda: "return id(debounced);"

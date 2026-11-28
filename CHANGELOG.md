@@ -8,6 +8,10 @@ Changes since version 1.0.0 (2026-08-31).
 
 ### Added
 
+- A linked configuration guide explaining every hardware setting and HA control, including defaults, restart requirements and tuning tradeoffs.
+
+- A saved, live RF Minimum code control for all supported protocols. Only codes strictly greater than the threshold are forwarded; the initial/reset default is 1024 in `hardware-config.yaml`.
+
 - Support for RC Switch protocol 2 with 28- or 32-bit codes and protocols 4 and 5 with 24-bit codes, allowing up to two additional raw framing pairs.
 - Saved Home Assistant controls for CC1101 frequency, filter bandwidth, RF symbol rate and SPI clock; receiver idle time, pulse filter, tolerance, buffer size and minimum symbols; debounce timing; and diagnostic logging.
 - An apply-and-restart button for settings that require receiver or SPI initialization.

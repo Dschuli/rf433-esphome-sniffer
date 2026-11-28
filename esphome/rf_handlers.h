@@ -27,7 +27,7 @@ inline void rf_handle_raw(auto &pulses, int debounce_ms, bool enable_raw_logging
 }
 
 // Process rc_switch data using raw info
-inline void rf_handle_rcswitch(esphome::remote_base::RCSwitchData &x, int debounce_ms) {
+inline void rf_handle_rcswitch(esphome::remote_base::RCSwitchData &x, int debounce_ms, uint64_t minimum_code) {
     int bits = id(last_raw_bits);
     id(debounced) = false;
     switch (x.protocol) {
@@ -58,6 +58,12 @@ inline void rf_handle_rcswitch(esphome::remote_base::RCSwitchData &x, int deboun
         return;
     }
 
+    // Apply to every supported protocol. Equality is rejected too.
+    // Reject fragments before debounce so they cannot consume its interval.
+    if (x.code <= minimum_code) {
+      return;
+    }
+
     static uint32_t last_time = 0;
     static uint8_t  last_proto_local = 0;
     static uint64_t last_code_local = 0;
@@ -70,11 +76,6 @@ inline void rf_handle_rcswitch(esphome::remote_base::RCSwitchData &x, int deboun
       return;
     }
 
-    // Ignore very low code values - probably truncated group codes
-    if ( x.protocol == 1 &&
-         x.code     <  1024 ) {
-      return;
-    }
 
 
 

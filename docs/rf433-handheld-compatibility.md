@@ -39,11 +39,12 @@ The assessment column is provisional; the tested column is reserved for the main
 The active configuration uses the restored working baseline from `4404cb7`, with protocols 2, 4 and 5 reintroduced:
 
 - Radio: 433.92 MHz, ASK/OOK.
-- RC Switch protocol 1: estimated raw pulse-pair count 24–26; codes below 1024 are rejected.
+- RC Switch protocol 1: estimated raw pulse-pair count 24–26.
 - RC Switch protocol 8: estimated raw pulse-pair count 64–70.
 - RC Switch protocol 2: estimated raw pulse-pair count 28-30 or 32-34.
 - RC Switch protocols 4 and 5: estimated raw pulse-pair count 24-26.
 - All other protocols are rejected.
+- All supported protocols require `code > RF Minimum code` (default 1024). Codes equal to or below the threshold are rejected; a threshold of 0 still rejects code 0. The HA threshold is saved and applies immediately.
 - Same-protocol events within 350 ms are suppressed regardless of code equality.
 - Receiver defaults: 8 ms idle, 120 us filter, 55% tolerance, 20 KB buffer, no `filter_symbols`.
 
