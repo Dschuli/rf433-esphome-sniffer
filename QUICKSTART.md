@@ -90,7 +90,7 @@ More examples are in [dimmer_control/README_dimmer_control.md](dimmer_control/RE
 
 ## Tuning
 
-- Start with `rf_debounce_ms: 350` in `hardware-config.yaml`.
-- Lower it if repeated dimmer presses feel too slow.
-- Raise it if one button press creates duplicate events.
-- Disable raw logging for everyday use with `enable_raw_logging: 0`.
+- Start with **RF Debounce = 350 ms** in Home Assistant (`rf_debounce_ms: 350` in `hardware-config.yaml` supplies the initial and reset default). This is a reasonable compromise for simulating a longer press through repeated events, such as hold-to-dim, when the remote repeats while held.
+- If repeated events are not needed, increase debounce to reduce duplicates. Longer intervals also suppress rapid separate presses using the same protocol.
+- Change receiver and radio settings with care and only when necessary. Keep working defaults, change one value at a time, and test reception with your remotes.
+- Leave diagnostic dump mode and raw summary logging off for everyday use.

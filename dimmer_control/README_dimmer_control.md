@@ -165,15 +165,12 @@ You must create a direction helper for each light you want to control and enable
 
 #### Debounce timing
 
-- Set `debounce_ms` in your ESPHome config for best experience. Example:
-	```yaml
-	substitutions:
-		debounce_ms: "350"  # 350ms for balanced dimmer control
-	```
-- Lower values (150–250ms) = faster response, but may cause duplicate events with some remotes.
-- Higher values (300–400ms) = more filtering, but may feel sluggish.
-- Adjust based on your remote and dimmer responsiveness.
-- If dimming feels too slow or unresponsive, also check your light's transition settings (some dimmers/lights add extra delay).
+- **350 ms** is a reasonable compromise when repeated events should simulate a longer press, such as hold-to-dim behavior. A held button must actually transmit repeated frames; debounce does not provide long-press detection.
+- Adjust **RF Debounce** in Home Assistant. Its initial and reset default is `rf_debounce_ms: 350` in `esphome/hardware-config.yaml`.
+- Lower values allow faster repeated dimming steps but may let duplicate events through.
+- If repeated events are not needed, increase debounce to reduce duplicates. Longer intervals also suppress rapid separate presses using the same protocol and slow repeated dimming steps.
+- Change receiver and radio settings with care and only when necessary; keep working defaults and test one change at a time.
+- If dimming feels too slow, also check the light's transition settings.
 
 ---
 

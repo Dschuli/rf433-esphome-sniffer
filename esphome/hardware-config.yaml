@@ -2,7 +2,9 @@
 # Hardware Configuration for 433MHz RF Sniffer
 # ===============================================================
 # Customize these settings for your specific hardware setup
-# You need to recompile/flash the firmware after changing these settings
+# Pins require recompilation. Values below supply the saved HA controls' defaults.
+# The HA reset button restores these defaults as compiled into the running firmware.
+# After editing this file, compile and flash before resetting to the new defaults.
 
 # ESP32 Board Configuration
 esp32_board: esp32dev
@@ -20,10 +22,11 @@ cc1101_gdo0_pin: "13"  # Main data output pin
 status_led_pin: GPIO4 # WS2812/WS2811 LED for status indication
 rf_receiver_pin: GPIO13 # CC1101 GDO0 pin - primary data pin for receiving RF signals
 
-# CC1101 radio and SPI settings
+# CC1101 radio and SPI defaults (separate hardware settings)
 cc1101_frequency: 433.92MHz
 cc1101_filter_bandwidth: 325kHz
-cc1101_data_rate: "1000" # SPI clock in Hz; RF symbol_rate is left at ESPHome default 5000 baud
+cc1101_data_rate: "1000" # SPI clock in Hz, independent of RF symbol rate
+cc1101_symbol_rate: "5000" # RF symbol rate in baud; matches the working ESPHome default
 
 # LED Configuration
 led_chipset: WS2811 # LED chipset (WS2811, WS2812B, etc.)
@@ -31,17 +34,20 @@ led_rgb_order: GRB # RGB order for your LED
 led_num_leds: "1" # Number of LEDs in the chain
 
 # RF Receiver Settings
+# Change receiver/radio values with care and only when necessary; test one change at a time.
 rf_idle: 8ms # Idle time before considering signal complete
 rf_filter: 120us # Pulse width filter
 rf_tolerance: 55% # Tolerance for pulse width variations
-rf_buffer_size: 20kb # Buffer size for received signals (ESP32 specific)
-rf_dump_mode:  rc_switch        # Logging mode (dump): 'rc_switch' (recommended), 'all' (verbose)
-                                # if you want no dumping, you need to comment the dump line in 433mhz-sniffer.yaml
+rf_buffer_size: 20kb # Original working buffer; 1 kB = 1000 bytes
+rf_filter_symbols: "0" # Original behavior: no short-symbol filter
+rf_dump_mode: "off" # HA diagnostic selector: off, rc_switch, raw
 
-# Debounce Settings
-rf_debounce_ms: 350 # Debounce time in milliseconds to prevent duplicate signals
+# Debounce default: 350 ms balances duplicate filtering and repeated events for
+# simulated long presses (e.g. hold-to-dim) on remotes that repeat while held.
+# Increase if repeats are not needed; rapid separate same-protocol presses are also suppressed.
+rf_debounce_ms: 350
 
-# Enable/disable raw pulse logging in C++ handler. Set to 1 to enable, 0 to disable
+# Raw summary logging default: 1=on, 0=off (diagnostic output sampled once/second)
 enable_raw_logging: 0   
 
 # Status LED Brightness (initial value, can be changed in HA UI)

@@ -1,6 +1,19 @@
 #pragma once
 
 #include "esphome.h"
+#include "esphome/components/remote_base/raw_protocol.h"
+#include "esphome/components/remote_base/rc_switch_protocol.h"
+
+// Sample diagnostic work before invoking dumpers; event debounce is independent.
+inline bool rf_diagnostic_log_due(uint32_t now) {
+  static uint32_t last_log = 0;
+  static bool logged = false;
+  if (logged && uint32_t(now - last_log) < 1000U)
+    return false;
+  last_log = now;
+  logged = true;
+  return true;
+}
 
 // Store raw information
 inline void rf_handle_raw(auto &pulses, int debounce_ms, bool enable_raw_logging) {

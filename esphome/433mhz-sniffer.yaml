@@ -28,11 +28,27 @@ esphome:
     upload_speed: 1500000
 
   on_boot:
-    priority: 600
-    then:
-      - light.turn_on:
-          id: status_led
-          brightness: !lambda 'return id(status_brightness).state / 100.0;'
+    - priority: 700
+      then:
+        # Numbers restore at 800; configure radio and RMT before their setup at 600.
+        - lambda: |-
+            id(rf_radio).set_data_rate(uint32_t(id(spi_clock_control).state));
+            id(rf_radio).set_frequency(id(cc_frequency_control).state * 1000000.0f);
+            id(rf_radio).set_filter_bandwidth(id(cc_bandwidth_control).state * 1000.0f);
+            id(rf_radio).set_symbol_rate(id(cc_symbol_control).state);
+            id(rf_receiver).set_tolerance(uint32_t(id(rf_tolerance_control).state), esphome::remote_base::TOLERANCE_MODE_PERCENTAGE);
+            id(rf_receiver).set_idle_us(uint32_t(id(rf_idle_control).state * 1000));
+            id(rf_receiver).set_filter_us(uint32_t(id(rf_filter_control).state));
+            id(rf_receiver).set_buffer_size(uint32_t(id(rf_buffer_control).state * 1000));
+            id(rf_receiver).set_filter_symbols(uint32_t(id(rf_symbols_control).state));
+        - switch.template.publish:
+            id: rf_raw_logging_control
+            state: !lambda 'return id(rf_raw_logging_enabled);'
+    - priority: 600
+      then:
+        - light.turn_on:
+            id: status_led
+            brightness: !lambda 'return id(status_brightness).state / 100.0;'
 
 # ESP32 Configuration
 esp32:
@@ -88,12 +104,14 @@ spi:
 # CC1101 RF Transceiver Module
 # ===============================================================
 cc1101:
+  id: rf_radio
   cs_pin: ${cc1101_cs_pin}
   frequency: ${cc1101_frequency}
   modulation_type: ASK/OOK
   filter_bandwidth: ${cc1101_filter_bandwidth}
   # SPI clock rate, not the RF symbol rate. Preserve the original setting.
   data_rate: ${cc1101_data_rate}
+  symbol_rate: ${cc1101_symbol_rate}
 
 # ===============================================================
 # LED Brightness Control
@@ -114,6 +132,205 @@ number:
         - light.turn_on:
             id: status_led
             brightness: !lambda 'return x / 100.0;'
+
+  - platform: template
+    id: cc_frequency_control
+    name: "CC1101 Frequency"
+    entity_category: config
+    unit_of_measurement: "MHz"
+    mode: box
+    min_value: 300
+    max_value: 928
+    step: 0.01
+    initial_value: "${ cc1101_frequency | replace('MHz', '') | float }"
+    restore_value: true
+    optimistic: true
+    set_action:
+      - lambda: 'id(rf_radio).set_frequency(x * 1000000.0f);'
+
+  - platform: template
+    id: cc_bandwidth_control
+    name: "CC1101 Filter bandwidth"
+    entity_category: config
+    unit_of_measurement: "kHz"
+    mode: box
+    min_value: 58
+    max_value: 812
+    step: 1
+    initial_value: "${ cc1101_filter_bandwidth | replace('kHz', '') | float }"
+    restore_value: true
+    optimistic: true
+    set_action:
+      - lambda: 'id(rf_radio).set_filter_bandwidth(x * 1000.0f);'
+
+  - platform: template
+    id: cc_symbol_control
+    name: "CC1101 RF symbol rate"
+    entity_category: config
+    unit_of_measurement: "baud"
+    mode: box
+    min_value: 600
+    max_value: 500000
+    step: 1
+    initial_value: "${cc1101_symbol_rate}"
+    restore_value: true
+    optimistic: true
+    set_action:
+      - lambda: 'id(rf_radio).set_symbol_rate(x);'
+
+  - platform: template
+    id: spi_clock_control
+    name: "CC1101 SPI clock (restart required)"
+    entity_category: config
+    unit_of_measurement: "Hz"
+    mode: box
+    min_value: 1000
+    max_value: 1000000
+    step: 1000
+    initial_value: "${cc1101_data_rate}"
+    restore_value: true
+    optimistic: true
+
+  - platform: template
+    id: rf_tolerance_control
+    name: "RF Tolerance"
+    entity_category: config
+    unit_of_measurement: "%"
+    mode: box
+    min_value: 1
+    max_value: 100
+    step: 1
+    initial_value: "${ rf_tolerance | replace('%', '') | float }"
+    restore_value: true
+    optimistic: true
+    set_action:
+      - lambda: 'id(rf_receiver).set_tolerance(uint32_t(x), esphome::remote_base::TOLERANCE_MODE_PERCENTAGE);'
+
+  - platform: template
+    id: rf_debounce_control
+    name: "RF Debounce"
+    entity_category: config
+    unit_of_measurement: "ms"
+    mode: box
+    min_value: 0
+    max_value: 5000
+    step: 1
+    initial_value: "${rf_debounce_ms}"
+    restore_value: true
+    optimistic: true
+
+  - platform: template
+    id: rf_idle_control
+    name: "RF Idle (restart required)"
+    entity_category: config
+    unit_of_measurement: "ms"
+    mode: box
+    min_value: 1
+    max_value: 65
+    step: 0.1
+    initial_value: "${ rf_idle | replace('ms', '') | float }"
+    restore_value: true
+    optimistic: true
+
+  - platform: template
+    id: rf_filter_control
+    name: "RF Pulse filter (restart required)"
+    entity_category: config
+    unit_of_measurement: "us"
+    mode: box
+    min_value: 0
+    max_value: 1000
+    step: 1
+    initial_value: "${ rf_filter | replace('us', '') | float }"
+    restore_value: true
+    optimistic: true
+
+  - platform: template
+    id: rf_buffer_control
+    name: "RF Receive buffer (restart required)"
+    entity_category: config
+    unit_of_measurement: "kB"
+    mode: box
+    min_value: 2
+    max_value: 32
+    step: 1
+    initial_value: "${ rf_buffer_size | replace('kb', '') | float }"
+    restore_value: true
+    optimistic: true
+
+  - platform: template
+    id: rf_symbols_control
+    name: "RF Noise filter symbols (restart required)"
+    entity_category: config
+    unit_of_measurement: "symbols"
+    mode: box
+    min_value: 0
+    max_value: 192
+    step: 1
+    initial_value: "${rf_filter_symbols}"
+    restore_value: true
+    optimistic: true
+
+select:
+  - platform: template
+    id: rf_dump_control
+    name: "03 RF Diagnostic dump mode"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "${rf_dump_mode}"
+    options:
+      - "off"
+      - "rc_switch"
+      - "raw"
+
+switch:
+  - platform: template
+    id: rf_raw_logging_control
+    name: "04 RF Raw summary logging"
+    entity_category: config
+    optimistic: true
+    restore_mode: DISABLED
+    turn_on_action:
+      - globals.set:
+          id: rf_raw_logging_enabled
+          value: 'true'
+    turn_off_action:
+      - globals.set:
+          id: rf_raw_logging_enabled
+          value: 'false'
+
+button:
+  - platform: template
+    name: "01 Apply receiver settings and restart"
+    entity_category: config
+    on_press:
+      - lambda: |-
+          esphome::global_preferences->sync();
+          App.safe_reboot();
+
+  - platform: template
+    name: "02 Reset configuration to HW defaults and restart"
+    entity_category: config
+    on_press:
+      - lambda: |-
+          // Use control calls, not publish_state: persist the defaults over saved overrides.
+          id(status_brightness).make_call().set_value(${led_brightness}).perform();
+          id(cc_frequency_control).make_call().set_value(${ cc1101_frequency | replace('MHz', '') | float }).perform();
+          id(cc_bandwidth_control).make_call().set_value(${ cc1101_filter_bandwidth | replace('kHz', '') | float }).perform();
+          id(cc_symbol_control).make_call().set_value(${cc1101_symbol_rate}).perform();
+          id(spi_clock_control).make_call().set_value(${cc1101_data_rate}).perform();
+          id(rf_tolerance_control).make_call().set_value(${ rf_tolerance | replace('%', '') | float }).perform();
+          id(rf_debounce_control).make_call().set_value(${rf_debounce_ms}).perform();
+          id(rf_idle_control).make_call().set_value(${ rf_idle | replace('ms', '') | float }).perform();
+          id(rf_filter_control).make_call().set_value(${ rf_filter | replace('us', '') | float }).perform();
+          id(rf_buffer_control).make_call().set_value(${ rf_buffer_size | replace('kb', '') | float }).perform();
+          id(rf_symbols_control).make_call().set_value(${rf_filter_symbols}).perform();
+          id(rf_dump_control).make_call().set_option("${rf_dump_mode}").perform();
+          id(rf_raw_logging_control).control(bool(${enable_raw_logging}));
+          // Safe shutdown saves the restoring logging global before the preferences
+          // component flushes flash. Receiver and SPI settings apply on the new boot.
+          App.safe_reboot();
 
 # ===============================================================
 # Status LED - Visual feedback for WiFi connection status
@@ -181,7 +398,11 @@ script:
 # 433 MHz RF Receiver
 # ===============================================================
 # Global variables to store the last received signal
-globals:  
+globals:
+  - id: rf_raw_logging_enabled
+    type: bool
+    restore_value: true
+    initial_value: 'bool(${enable_raw_logging})'
   - id: last_proto
     type: int
   - id: last_code
@@ -197,25 +418,44 @@ globals:
 
 # RF receiver configuration using RMT (ESP32 hardware peripheral)
 remote_receiver:
+  id: rf_receiver
   pin:
     number: ${rf_receiver_pin}
     inverted: false
-  # dump: ${rf_dump_mode} # Logging: rc_switch (debug), all (verbose) - if you dont want dumping comment that line
+  # Diagnostic dumping is gated and sampled in on_raw.
   idle: ${rf_idle}
   filter: ${rf_filter}
   tolerance: ${rf_tolerance}
   buffer_size: ${rf_buffer_size}
+  filter_symbols: ${rf_filter_symbols}
 
   # Handle received RF signals
   on_raw:
     then:
       - lambda: |-
-          rf_handle_raw(x, int(${rf_debounce_ms}), ${enable_raw_logging});
+          rf_handle_raw(x, int(id(rf_debounce_control).state), false);
+          const bool summary = id(rf_raw_logging_enabled);
+          const auto mode = id(rf_dump_control).current_option();
+          if ((summary || mode != "off") && rf_diagnostic_log_due(millis())) {
+            if (summary) {
+              ESP_LOGI("RAW", "pulses=%d bits=%d", id(last_raw_pulses), id(last_raw_bits));
+            }
+            esphome::remote_base::RemoteReceiveData data(
+                x, uint32_t(id(rf_tolerance_control).state),
+                esphome::remote_base::TOLERANCE_MODE_PERCENTAGE);
+            if (mode == "raw") {
+              esphome::remote_base::RawDumper dumper;
+              dumper.dump(data);
+            } else if (mode == "rc_switch") {
+              esphome::remote_base::RCSwitchDumper dumper;
+              dumper.dump(data);
+            }
+          }
 
   on_rc_switch:
     then:
       - lambda: |-
-           rf_handle_rcswitch(x, int(${rf_debounce_ms}));
+           rf_handle_rcswitch(x, int(id(rf_debounce_control).state));
       - if:
           condition:
             lambda: "return id(debounced);"
