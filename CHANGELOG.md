@@ -4,15 +4,23 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+Changes since version 1.0.0 (2026-08-31).
+
+### Added
+
+- Support for RC Switch protocol 2 with 28- or 32-bit codes and protocols 4 and 5 with 24-bit codes, allowing up to two additional raw framing pairs.
+- Saved Home Assistant controls for CC1101 frequency, filter bandwidth, RF symbol rate and SPI clock; receiver idle time, pulse filter, tolerance, buffer size and minimum symbols; debounce timing; and diagnostic logging.
+- An apply-and-restart button for settings that require receiver or SPI initialization.
+- A reset-to-HW-defaults-and-restart button that restores all configuration controls, including LED brightness and logging, from the compiled `hardware-config.yaml` defaults.
+- RF handheld compatibility documentation with device references and a physical test checklist.
+
 ### Changed
 
-- Reintroduce protocols 2 (28/32 bits), 4 and 5 (24 bits), allowing up to two raw framing pairs. Keep the confirmed working SPI/radio settings, protocol 1 short-code cutoff and protocol-only debounce.
+- Prefix the two action buttons and logging controls with 01-04 so Home Assistant lists actions first, then dump mode and raw summary logging, followed by the numeric settings.
 
-- Restore the sniffer configuration from `4404cb7`, before the recent protocol/filter changes and HA RF controls: protocol 1 codes below 1024 rejected, 20 KB receive buffer, and no short-symbol filter.
-- RF settings are read directly from `hardware-config.yaml`; saved experimental HA RF settings are ignored. Retain the existing uptime sensor and event fields.
-- Restore the original CC1101 `data_rate` SPI clock setting (1000 Hz) and leave RF `symbol_rate` unspecified (ESPHome default 5000 baud). Correct the experimental rename: these fields configure different hardware settings.
-
-
+- RF settings can be adjusted from Home Assistant. Live settings apply immediately; startup-dependent settings apply after restart. Saved preferences override YAML defaults until reset.
+- Expose the SPI clock and RF symbol rate as separate settings, with explicit defaults of 1000 Hz and 5000 baud respectively in `hardware-config.yaml`.
+- Diagnostic logging can be selected at runtime (off, RC Switch or raw pulses), with a separate raw summary switch. Diagnostic output is sampled at most once per second and defaults to off.
 
 ## [1.0.0] - 2026-08-31
 
